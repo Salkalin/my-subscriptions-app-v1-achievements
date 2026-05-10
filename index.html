@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title>Достижения — SubsManager</title>
+    <meta charset="UTF-8">
+    <!-- PROTECTED: meta type -->
+    <meta name="type" value="app" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta property="og:title" content="Достижения — SubsManager">
+    <meta property="og:description" content="Раздел геймификации в приложении управления подписками: достижения, челленджи, лидерборды, секретки и магазин наград.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --bg: #f6f5f1;
+            --surface: #ffffff;
+            --surface-2: #faf9f6;
+            --ink: #1a1a1a;
+            --ink-2: #4a4a4a;
+            --muted: #8a8a85;
+            --line: #ebe9e2;
+            --accent: #ff5b1f;
+            --accent-soft: #ffe9e0;
+            --green: #2f9e44;
+            --blue: #2563eb;
+            --purple: #7c3aed;
+            --gold: #c89b1a;
+            --green-soft: #e6f4ea;
+            --blue-soft: #e4ecfd;
+            --purple-soft: #f0e7fd;
+            --gold-soft: #fbf1d6;
+        }
+        html, body {
+            background: var(--bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior: none;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 0;
+        }
+        .app {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 84px;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 20px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+        }
+        .header-actions { display: flex; gap: 10px; }
+        .icon-btn {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--ink);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { background: var(--surface-2); }
+        .icon-btn i { font-size: 15px; }
+
+        /* Points card */
+        .points-card {
+            margin: 12px 20px 20px;
+            padding: 22px;
+            border-radius: 22px;
+            background: var(--ink);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .points-card::before {
+            content: '';
+            position: absolute;
+            right: -40px; top: -40px;
+            width: 180px; height: 180px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 65%);
+            opacity: 0.55;
+        }
+        .points-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.6);
+            font-weight: 600;
+        }
+        .points-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            margin-top: 6px;
+            letter-spacing: -0.02em;
+        }
+        .points-value .small { font-size: 18px; color: rgba(255,255,255,0.6); margin-left: 4px; }
+        .points-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 18px;
+            position: relative;
+            z-index: 1;
+        }
+        .points-stats { display: flex; gap: 18px; }
+        .points-stat-label { font-size: 11px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.08em; }
+        .points-stat-value { font-size: 16px; font-weight: 600; color: #fff; margin-top: 2px; }
+        .shop-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+            transition: transform 0.15s;
+        }
+        .shop-btn:active { transform: scale(0.96); }
+
+        /* Tabs (categories) */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-bottom: 16px;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-2);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: var(--ink);
+            color: #fff;
+            border-color: var(--ink);
+        }
+
+        /* Section */
+        .section { padding: 0 20px; margin-bottom: 28px; }
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        .section-link { font-size: 13px; color: var(--muted); font-weight: 500; cursor: pointer; }
+        .section-link:hover { color: var(--ink); }
+
+        /* Challenge card */
+        .challenge-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .challenge-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 5px 9px;
+            border-radius: 6px;
+        }
+        .challenge-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 12px;
+            letter-spacing: -0.01em;
+        }
+        .challenge-desc { color: var(--ink-2); font-size: 14px; margin-top: 6px; }
+        .challenge-progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+        .challenge-progress-row .left { color: var(--muted); }
+        .challenge-progress-row .right { color: var(--ink); font-weight: 600; }
+        .progress {
+            height: 8px;
+            background: var(--line);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress > span {
+            display: block;
+            height: 100%;
+            background: var(--ink);
+            border-radius: 999px;
+            transition: width 0.4s;
+        }
+        .challenge-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+        .reward-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .reward-pill i { color: var(--accent); font-size: 12px; }
+        .skip-btn {
+            background: none; border: none;
+            color: var(--muted); font-size: 13px;
+            cursor: pointer; font-family: inherit;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* Achievement grid */
+        .ach-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .ach-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            min-height: 168px;
+            display: flex;
+            flex-direction: column;
+        }
+        .ach-card:hover { transform: translateY(-2px); }
+        .ach-card.locked { opacity: 0.85; }
+        .ach-card.completed { border-color: var(--ink); }
+        .ach-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .rarity-green   { background: var(--green-soft);  color: var(--green); }
+        .rarity-blue    { background: var(--blue-soft);   color: var(--blue); }
+        .rarity-purple  { background: var(--purple-soft); color: var(--purple); }
+        .rarity-gold    { background: var(--gold-soft);   color: var(--gold); }
+        .ach-name {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        .ach-desc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            flex: 1;
+            line-height: 1.4;
+        }
+        .ach-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        .ach-progress-text { color: var(--muted); font-weight: 500; }
+        .ach-points {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .ach-points i { color: var(--accent); font-size: 10px; }
+        .ach-card .progress { margin-top: 8px; height: 5px; }
+        .completed-tick {
+            position: absolute;
+            top: 14px; right: 14px;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px;
+        }
+
+        /* Secret cards */
+        .secret-card {
+            background: var(--surface);
+            border: 1px dashed #d8d4c8;
+            border-radius: 18px;
+            padding: 16px;
+            position: relative;
+        }
+        .secret-card .ach-icon {
+            background: #ece9e0;
+            color: var(--muted);
+        }
+        .secret-card .ach-name { color: var(--muted); letter-spacing: 0.05em; }
+        .secret-card .hint {
+            font-size: 11px;
+            font-style: italic;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        /* Leaderboard */
+        .lb-tabs {
+            display: flex;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 4px;
+            gap: 2px;
+            margin-bottom: 14px;
+        }
+        .lb-tab {
+            flex: 1;
+            text-align: center;
+            padding: 9px 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lb-tab.active {
+            background: var(--ink);
+            color: #fff;
+        }
+        .lb-list {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        .lb-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+        .lb-row:last-child { border-bottom: none; }
+        .lb-row.me { background: var(--surface-2); }
+        .lb-rank {
+            width: 24px;
+            font-weight: 700;
+            color: var(--muted);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+        }
+        .lb-rank.top1 { color: var(--gold); }
+        .lb-rank.top2 { color: #9ca3af; }
+        .lb-rank.top3 { color: #c87a3a; }
+        .lb-avatar {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .lb-info { flex: 1; min-width: 0; }
+        .lb-name { font-weight: 600; font-size: 14px; }
+        .lb-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .lb-action {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .lb-action:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+        /* Activity feed */
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .feed-item:last-child { border-bottom: none; }
+        .feed-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--blue-soft);
+            color: var(--blue);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .feed-text { flex: 1; font-size: 13px; line-height: 1.4; }
+        .feed-text b { font-weight: 600; }
+        .feed-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .feed-react {
+            background: none; border: none;
+            color: var(--muted); cursor: pointer;
+            font-size: 13px; padding: 4px 8px;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        .feed-react.active, .feed-react:hover { color: var(--accent); background: var(--accent-soft); }
+
+        /* Service badges */
+        .badges-row {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+            margin: 0 -20px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .badges-row::-webkit-scrollbar { display: none; }
+        .badge-card {
+            min-width: 150px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .badge-icon {
+            width: 56px; height: 56px;
+            border-radius: 16px;
+            margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .badge-name { font-size: 13px; font-weight: 600; }
+        .badge-service { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+        /* Bottom nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 430px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 8px 22px;
+            z-index: 50;
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 10px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-item i { font-size: 18px; }
+        .nav-item.active { color: var(--ink); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(20,20,20,0.5);
+            display: flex; align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.25s;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .modal {
+            background: var(--bg);
+            width: 100%;
+            max-width: 430px;
+            border-radius: 24px 24px 0 0;
+            padding: 8px 20px 32px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(.2,.8,.2,1);
+        }
+        .modal-overlay.show .modal { transform: translateY(0); }
+        .modal-handle {
+            width: 40px; height: 4px;
+            background: #d8d4c8;
+            border-radius: 2px;
+            margin: 8px auto 18px;
+        }
+
+        /* Shop items */
+        .shop-item {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+        .shop-icon {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .shop-info { flex: 1; min-width: 0; }
+        .shop-name { font-weight: 600; font-size: 14px; }
+        .shop-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+        .buy-btn {
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex; align-items: center; gap: 5px;
+            white-space: nowrap;
+        }
+        .buy-btn:disabled { background: #c8c4b8; cursor: not-allowed; }
+        .buy-btn i { font-size: 10px; color: var(--accent); }
+        .buy-btn:disabled i { color: rgba(255,255,255,0.5); }
+
+        /* Achievement detail */
+        .ach-detail-icon {
+            width: 80px; height: 80px;
+            border-radius: 22px;
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+        }
+        .ach-detail-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+        .rarity-label {
+            text-align: center;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+        .ach-detail-desc {
+            text-align: center;
+            color: var(--ink-2);
+            margin: 14px 0 18px;
+            font-size: 14px;
+        }
+        .ach-detail-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 18px 0;
+        }
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+        .stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-top: 4px; }
+        .share-btn {
+            width: 100%;
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120%);
+            background: var(--ink);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 200;
+            transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            display: flex; align-items: center; gap: 8px;
+            max-width: 90%;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: var(--accent); }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 150;
+            overflow: hidden;
+        }
+        .confetti span {
+            position: absolute;
+            width: 8px; height: 12px;
+            top: -20px;
+            animation: fall 1.6s linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* View switching */
+        .view { display: none; }
+        .view.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-title">Достижения</div>
+            <div class="header-actions">
+                <button class="icon-btn" title="Уведомления"><i class="fa-regular fa-bell"></i></button>
+                <button class="icon-btn" id="settingsBtn" title="Настройки"><i class="fa-solid fa-sliders"></i></button>
+            </div>
+        </header>
+
+        <!-- POINTS -->
+        <section class="points-card">
+            <div class="points-label">Ваш баланс</div>
+            <div class="points-value"><span id="pointsValue">1 245</span><span class="small">баллов</span></div>
+            <div class="points-meta">
+                <div class="points-stats">
+                    <div>
+                        <div class="points-stat-label">Получено</div>
+                        <div class="points-stat-value"><span id="achCount">12</span>/28</div>
+                    </div>
+                    <div>
+                        <div class="points-stat-label">Уровень</div>
+                        <div class="points-stat-value">Эксперт</div>
+                    </div>
+                </div>
+                <button class="shop-btn" id="openShop">
+                    <i class="fa-solid fa-bag-shopping"></i> Магазин
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB CHIPS -->
+        <div class="tabs" id="catTabs">
+            <div class="tab active" data-cat="all">Все</div>
+            <div class="tab" data-cat="base">Основные</div>
+            <div class="tab" data-cat="saving">Экономия</div>
+            <div class="tab" data-cat="cancel">Отмены</div>
+            <div class="tab" data-cat="streak">Регулярность</div>
+            <div class="tab" data-cat="social">Социальные</div>
+            <div class="tab" data-cat="secret">Секретные</div>
+            <div class="tab" data-cat="service">Сервисы</div>
+        </div>
+
+        <!-- MONTHLY CHALLENGE -->
+        <section class="section" id="challengeSection">
+            <div class="section-head">
+                <div class="section-title">Челлендж месяца</div>
+                <span class="section-link" id="skipChallenge">Пропустить</span>
+            </div>
+            <div class="challenge-card">
+                <span class="challenge-tag"><i class="fa-solid fa-fire"></i> Персональный · до конца месяца</span>
+                <div class="challenge-name">Оптимизатор</div>
+                <div class="challenge-desc">Отмените 3 подписки, которыми не пользуетесь больше 2 месяцев.</div>
+                <div class="challenge-progress-row">
+                    <span class="left">Прогресс</span>
+                    <span class="right">2 из 3 · осталось 12 дн.</span>
+                </div>
+                <div class="progress"><span style="width:66%"></span></div>
+                <div class="challenge-footer">
+                    <div class="reward-pill"><i class="fa-solid fa-coins"></i> +250 + скидка 15%</div>
+                    <span style="font-size:12px;color:var(--muted);"><i class="fa-solid fa-gem rarity-blue" style="background:none;padding:0;"></i> Редкое</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- IN PROGRESS -->
+        <section class="section" id="inProgressSection">
+            <div class="section-head">
+                <div class="section-title">В процессе</div>
+                <span class="section-link">Все →</span>
+            </div>
+            <div class="ach-grid" id="inProgressGrid"></div>
+        </section>
+
+        <!-- COMPLETED -->
+        <section class="section">
+            <div class="section-head">
+                <div class="section-title">Получено</div>
+                <span class="section-link" id="completedCount">12</span>
+            </div>
+            <div class="ach-grid" id="completedGrid"></div>
+        </section>
+
+        <!-- SECRET -->
+        <section class="section">
+            <div class="section-head">
+                <div class="section-title">Секретные</div>
+                <span class="section-link">3 из 6 открыто</span>
+            </div>
+            <div class="ach-grid" id="secretGrid"></div>
+        </section>
+
+        <!-- SERVICE BADGES -->
+        <section class="section">
+            <div class="section-head">
+                <div class="section-title">Бейджи от сервисов</div>
+                <span class="section-link">Все →</span>
+            </div>
+            <div class="badges-row" id="badgesRow"></div>
+        </section>
+
+        <!-- LEADERBOARD -->
+        <section class="section">
+            <div class="section-head">
+                <div class="section-title">Среди друзей</div>
+                <span class="section-link" id="openInvite">Пригласить</span>
+            </div>
+            <div class="lb-tabs" id="lbTabs">
+                <div class="lb-tab active" data-lb="points">Баллы</div>
+                <div class="lb-tab" data-lb="saved">Экономия</div>
+                <div class="lb-tab" data-lb="cancels">Отмены</div>
+                <div class="lb-tab" data-lb="variety">Категории</div>
+            </div>
+            <div class="lb-list" id="lbList"></div>
+        </section>
+
+        <!-- ACTIVITY FEED -->
+        <section class="section">
+            <div class="section-head">
+                <div class="section-title">Лента друзей</div>
+            </div>
+            <div id="activityFeed"></div>
+        </section>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <div class="nav-item"><i class="fa-solid fa-house"></i><span>Главная</span></div>
+            <div class="nav-item"><i class="fa-solid fa-rectangle-list"></i><span>Подписки</span></div>
+            <div class="nav-item"><i class="fa-solid fa-chart-pie"></i><span>Аналитика</span></div>
+            <div class="nav-item active"><i class="fa-solid fa-trophy"></i><span>Достижения</span></div>
+            <div class="nav-item"><i class="fa-regular fa-user"></i><span>Профиль</span></div>
+        </nav>
+    </div>
+
+    <!-- ACHIEVEMENT MODAL -->
+    <div class="modal-overlay" id="achModal">
+        <div class="modal" id="achModalContent"></div>
+    </div>
+
+    <!-- SHOP MODAL -->
+    <div class="modal-overlay" id="shopModal">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <h2 style="font-family:'Space Grotesk';font-size:24px;font-weight:700;letter-spacing:-0.01em;">Магазин наград</h2>
+                <span style="font-size:13px;color:var(--muted);">Баланс: <b id="shopBalance" style="color:var(--ink);">1 245</b></span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:18px;">Тратьте заработанные баллы на скидки, премиум-функции и эксклюзивные награды.</p>
+            <div id="shopList"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"><i class="fa-solid fa-check"></i><span id="toastText"></span></div>
+
+    <script>
+        // ===== DATA =====
+        const RARITY = {
+            green:  { label: 'Обычное',     color: 'var(--green)',  cls: 'rarity-green' },
+            blue:   { label: 'Редкое',      color: 'var(--blue)',   cls: 'rarity-blue' },
+            purple: { label: 'Эпическое',   color: 'var(--purple)', cls: 'rarity-purple' },
+            gold:   { label: 'Легендарное', color: 'var(--gold)',   cls: 'rarity-gold' }
+        };
+
+        // 28 базовых + секретные + сервисные
+        const ACHIEVEMENTS = [
+            // Экономия
+            { id:1, name:'Первая копейка',   desc:'Сэкономьте свои первые 1 000 ₽',     cat:'saving', rarity:'green',  pts:10,   prog:1000, target:1000, icon:'fa-piggy-bank' },
+            { id:2, name:'Эконом-класс',     desc:'Накопите экономию 1 000 ₽',          cat:'saving', rarity:'green',  pts:30,   prog:1000, target:1000, icon:'fa-coins' },
+            { id:3, name:'Оптимизатор',      desc:'Накопите экономию 5 000 ₽',          cat:'saving', rarity:'blue',   pts:100,  prog:3850, target:5000, icon:'fa-chart-line' },
+            { id:4, name:'Министр финансов', desc:'Сэкономьте 20 000 ₽ на подписках',   cat:'saving', rarity:'purple', pts:500,  prog:3850, target:20000, icon:'fa-crown', extra:'Premium на 1 мес' },
+            { id:5, name:'Маг экономии',     desc:'Накопленная экономия 100 000 ₽',     cat:'saving', rarity:'gold',   pts:2000, prog:3850, target:100000, icon:'fa-wand-magic-sparkles', extra:'Эксклюзивные советы' },
+            // Отмены
+            { id:6, name:'Смелый шаг',       desc:'Отмените свою первую подписку',       cat:'cancel', rarity:'green',  pts:20,  prog:1, target:1, icon:'fa-circle-xmark' },
+            { id:7, name:'Чистка шкафа',     desc:'Отмените 3 подписки',                 cat:'cancel', rarity:'blue',   pts:50,  prog:2, target:3, icon:'fa-broom' },
+            { id:8, name:'Никакого автопродления', desc:'Отмените 10 подписок',          cat:'cancel', rarity:'purple', pts:200, prog:2, target:10, icon:'fa-ban' },
+            { id:9, name:'Аскет',            desc:'0 активных платных подписок 30 дней', cat:'cancel', rarity:'blue',   pts:150, prog:0, target:30, icon:'fa-leaf' },
+            // Базовые / профиль
+            { id:10, name:'Первая оплата',   desc:'Совершите первую оплату через сервис',cat:'base',   rarity:'green',  pts:10,  prog:1, target:1, icon:'fa-credit-card' },
+            { id:11, name:'Постоянный клиент',desc:'Активные подписки 3 месяца',         cat:'streak', rarity:'blue',   pts:100, prog:3, target:3, icon:'fa-user-check' },
+            { id:12, name:'Верность традициям',desc:'Активные подписки 12 месяцев',      cat:'streak', rarity:'purple', pts:500, prog:5, target:12, icon:'fa-medal', extra:'Premium на 3 мес' },
+            { id:13, name:'Метроном',        desc:'7 дней подряд в приложении',          cat:'streak', rarity:'green',  pts:25,  prog:7, target:7, icon:'fa-fire' },
+            { id:14, name:'Живи настоящим',  desc:'30 дней подряд в приложении',         cat:'streak', rarity:'blue',   pts:150, prog:18, target:30, icon:'fa-bolt' },
+            // Анализ
+            { id:15, name:'Первый анализ',   desc:'Откройте отчёт «На что уходят деньги»',cat:'base',  rarity:'green',  pts:10,  prog:1, target:1, icon:'fa-chart-pie' },
+            { id:16, name:'Шерлок',          desc:'Найдите забытую подписку',             cat:'base',  rarity:'blue',   pts:50,  prog:1, target:1, icon:'fa-magnifying-glass' },
+            { id:17, name:'Стратег',         desc:'Не превышайте бюджет 3 месяца подряд', cat:'base',  rarity:'purple', pts:250, prog:1, target:3, icon:'fa-chess-knight', extra:'Бейдж «Стратег»' },
+            // Социальные
+            { id:18, name:'Друг в деле',     desc:'Пригласите 1 друга',                   cat:'social', rarity:'green',  pts:50,  prog:1, target:1, icon:'fa-user-plus' },
+            { id:19, name:'Посол сервиса',   desc:'Пригласите 3 друзей',                  cat:'social', rarity:'blue',   pts:200, prog:1, target:3, icon:'fa-handshake', extra:'Скидка 10%' },
+            { id:20, name:'Кружок по интересам',desc:'Пригласите 10 друзей',              cat:'social', rarity:'purple', pts:1000,prog:1, target:10,icon:'fa-people-group', extra:'Бейдж «Влиятельный»' },
+            // База
+            { id:21, name:'Знакомство',      desc:'Добавьте свою первую подписку',         cat:'base', rarity:'green',  pts:5,   prog:1, target:1, icon:'fa-plus' },
+            { id:22, name:'Архивариус',      desc:'Добавьте 5 подписок вручную',           cat:'base', rarity:'green',  pts:20,  prog:5, target:5, icon:'fa-folder-tree' },
+            { id:23, name:'Полное досье',    desc:'Заполните профиль полностью',           cat:'base', rarity:'green',  pts:15,  prog:1, target:1, icon:'fa-id-card' },
+            { id:24, name:'Организатор',     desc:'Распределите все подписки по 6 категориям',cat:'base',rarity:'blue',pts:30,  prog:4, target:6, icon:'fa-layer-group' },
+            { id:25, name:'Кофейная зависимость',desc:'3+ подписки в категории «Еда/кофе»', cat:'base', rarity:'green', pts:20,  prog:1, target:3, icon:'fa-mug-hot', extra:'Бейдж «Кофеман»' },
+            { id:26, name:'Киноман',         desc:'Траты на «Видео» > 1 000 ₽ за месяц',   cat:'base', rarity:'blue',   pts:50,  prog:680, target:1000, icon:'fa-film' },
+            { id:27, name:'Спортсмен',       desc:'2+ активных спортивных подписки',       cat:'base', rarity:'blue',   pts:75,  prog:1, target:2, icon:'fa-dumbbell' },
+            { id:28, name:'Не спи, замёрзнешь',desc:'Добавьте подписку с 00:00 до 06:00',  cat:'base', rarity:'green',  pts:10,  prog:0, target:1, icon:'fa-moon', extra:'Стикер' }
+        ];
+
+        const SECRETS = [
+            { id:'s1', revealed:true,  name:'Полуночник',     hint:'Вы что-то делаете в неурочное время...', rarity:'green',  pts:30,  progress:100, icon:'fa-moon' },
+            { id:'s2', revealed:false, hint:'Что если поменять одно на другое — но дешевле?', rarity:'blue',   pts:100, progress:60,  icon:'fa-arrows-rotate' },
+            { id:'s3', revealed:true,  name:'Шпион',          hint:'Вы любите сравнивать...',                rarity:'blue',   pts:75,  progress:100, icon:'fa-user-secret' },
+            { id:'s4', revealed:false, hint:'Идеальный момент существует.',                  rarity:'purple', pts:150, progress:40,  icon:'fa-stopwatch' },
+            { id:'s5', revealed:true,  name:'Гуру категорий', hint:'Порядок — это сила.',                    rarity:'blue',   pts:40,  progress:100, icon:'fa-sitemap' },
+            { id:'s6', revealed:false, hint:'Ваш друг сэкономил большую сумму...',           rarity:'gold',   pts:500, progress:20,  icon:'fa-crosshairs' }
+        ];
+
+        const SERVICE_BADGES = [
+            { name:'Король Netflix', service:'Netflix', rarity:'purple', icon:'fa-clapperboard', earned:true },
+            { name:'Меломания',      service:'3 муз. сервиса', rarity:'blue', icon:'fa-music', earned:true },
+            { name:'Фитнес-гуру',    service:'Онлайн-фитнес',  rarity:'blue', icon:'fa-dumbbell', earned:false },
+            { name:'Облачный господин',service:'2 облака', rarity:'purple', icon:'fa-cloud', earned:false },
+            { name:'Шопоголик',      service:'3 маркетплейса', rarity:'green', icon:'fa-bag-shopping', earned:true }
+        ];
+
+        const FRIENDS_LB = {
+            points:  [
+                { name:'Анна К.',  v:2840, sub:'баллов',   av:'А' },
+                { name:'Иван П.',  v:2110, sub:'баллов',   av:'И' },
+                { name:'Вы',       v:1245, sub:'баллов',   av:'Я', me:true },
+                { name:'Мария С.', v:980,  sub:'баллов',   av:'М' },
+                { name:'Пётр Л.',  v:540,  sub:'баллов',   av:'П' }
+            ],
+            saved:   [
+                { name:'Иван П.',  v:'18 400 ₽', sub:'за всё время', av:'И' },
+                { name:'Анна К.',  v:'12 200 ₽', sub:'за всё время', av:'А' },
+                { name:'Мария С.', v:'7 850 ₽',  sub:'за всё время', av:'М' },
+                { name:'Вы',       v:'3 850 ₽',  sub:'за всё время', av:'Я', me:true },
+                { name:'Пётр Л.',  v:'1 200 ₽',  sub:'за всё время', av:'П' }
+            ],
+            cancels: [
+                { name:'Анна К.',  v:'5',  sub:'отмен в этом месяце', av:'А' },
+                { name:'Вы',       v:'2',  sub:'отмен в этом месяце', av:'Я', me:true },
+                { name:'Иван П.',  v:'2',  sub:'отмен в этом месяце', av:'И' },
+                { name:'Мария С.', v:'1',  sub:'отмен в этом месяце', av:'М' },
+                { name:'Пётр Л.',  v:'0',  sub:'отмен в этом месяце', av:'П' }
+            ],
+            variety: [
+                { name:'Мария С.', v:'9',  sub:'категорий', av:'М' },
+                { name:'Анна К.',  v:'7',  sub:'категорий', av:'А' },
+                { name:'Иван П.',  v:'5',  sub:'категорий', av:'И' },
+                { name:'Вы',       v:'4',  sub:'категорий', av:'Я', me:true },
+                { name:'Пётр Л.',  v:'3',  sub:'категорий', av:'П' }
+            ]
+        };
+
+        const FEED = [
+            { who:'Анна', av:'А', text:'получила достижение <b>«Министр финансов»</b>', time:'2 ч назад', reactions:14, liked:true },
+            { who:'Иван', av:'И', text:'сэкономил <b>5 000 ₽</b> за месяц', time:'5 ч назад', reactions:8, liked:false },
+            { who:'Пётр', av:'П', text:'отменил подписку <b>Netflix</b>', time:'вчера', reactions:3, liked:false },
+            { who:'Мария',av:'М', text:'открыла секретное достижение <b>«Шпион»</b>', time:'2 дня назад', reactions:21, liked:true }
+        ];
+
+        const SHOP = [
+            { id:1, name:'Скидка 5% на комиссию', desc:'На следующий месяц', price:100, icon:'fa-percent' },
+            { id:2, name:'Скидка 15% на премиум', desc:'Расширенная аналитика, 1 месяц', price:300, icon:'fa-star' },
+            { id:3, name:'Бейдж «Эконом. ниндзя»', desc:'Эксклюзивный, навсегда', price:50,  icon:'fa-user-ninja' },
+            { id:4, name:'Тёмная тема Pro',       desc:'Уникальное оформление', price:200, icon:'fa-palette' },
+            { id:5, name:'Билет на розыгрыш',     desc:'Ежемесячная лотерея — iPhone и др.', price:50, icon:'fa-ticket' },
+            { id:6, name:'Ранний доступ',         desc:'Бета-тестирование 1 фичи', price:100, icon:'fa-rocket' },
+            { id:7, name:'Отключить рекламу',     desc:'На 1 месяц', price:150, icon:'fa-shield-halved' }
+        ];
+
+        // ===== STATE =====
+        let state = { points: 1245 };
+
+        // ===== RENDER =====
+        const $ = sel => document.querySelector(sel);
+        const fmt = n => n.toLocaleString('ru-RU');
+
+        function renderAchievementCard(a, isCompleted) {
+            const r = RARITY[a.rarity];
+            const pct = Math.min(100, Math.round((a.prog / a.target) * 100));
+            const showProgress = !isCompleted;
+            return `
+                <div class="ach-card ${isCompleted ? 'completed' : 'locked'}" data-id="${a.id}">
+                    ${isCompleted ? '<div class="completed-tick"><i class="fa-solid fa-check"></i></div>' : ''}
+                    <div class="ach-icon ${r.cls}"><i class="fa-solid ${a.icon}"></i></div>
+                    <div class="ach-name">${a.name}</div>
+                    <div class="ach-desc">${a.desc}</div>
+                    ${showProgress ? `<div class="progress"><span style="width:${pct}%;background:${r.color}"></span></div>` : ''}
+                    <div class="ach-bottom">
+                        <span class="ach-progress-text">${isCompleted ? r.label : pct + '%'}</span>
+                        <span class="ach-points"><i class="fa-solid fa-circle"></i>+${a.pts}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSecretCard(s) {
+            const r = RARITY[s.rarity];
+            if (s.revealed) {
+                return `
+                    <div class="ach-card completed" data-secret="${s.id}">
+                        <div class="completed-tick"><i class="fa-solid fa-check"></i></div>
+                        <div class="ach-icon ${r.cls}"><i class="fa-solid ${s.icon}"></i></div>
+                        <div class="ach-name">${s.name}</div>
+                        <div class="ach-desc">Секретное достижение открыто!</div>
+                        <div class="ach-bottom">
+                            <span class="ach-progress-text">${r.label}</span>
+                            <span class="ach-points"><i class="fa-solid fa-circle"></i>+${s.pts}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="secret-card">
+                    <div class="ach-icon"><i class="fa-solid fa-question"></i></div>
+                    <div class="ach-name">??? ???</div>
+                    <div class="hint">${s.hint}</div>
+                    <div class="progress" style="margin-top:10px;height:5px;"><span style="width:${s.progress}%;background:var(--muted)"></span></div>
+                    <div class="ach-bottom">
+                        <span class="ach-progress-text">${s.progress}%</span>
+                        <span class="ach-points"><i class="fa-solid fa-lock" style="color:var(--muted);font-size:10px;"></i> Скрыто</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAll(filter='all') {
+            const completed = ACHIEVEMENTS.filter(a => a.prog >= a.target);
+            const inProgress = ACHIEVEMENTS.filter(a => a.prog < a.target);
+
+            // filtering
+            let cFiltered = completed, ipFiltered = inProgress;
+            if (filter !== 'all' && filter !== 'secret' && filter !== 'service') {
+                cFiltered  = completed.filter(a => a.cat === filter);
+                ipFiltered = inProgress.filter(a => a.cat === filter);
+            }
+
+            // Sections visibility based on filter
+            const showSecret = (filter === 'all' || filter === 'secret');
+            const showService = (filter === 'all' || filter === 'service');
+            const showRegular = filter !== 'secret' && filter !== 'service';
+
+            $('#inProgressGrid').innerHTML = showRegular ? ipFiltered.slice(0,4).map(a => renderAchievementCard(a, false)).join('') : '';
+            $('#completedGrid').innerHTML  = showRegular ? cFiltered.map(a => renderAchievementCard(a, true)).join('') : '';
+            $('#completedCount').textContent = `${completed.length} из ${ACHIEVEMENTS.length}`;
+
+            $('#inProgressSection').style.display = (showRegular && ipFiltered.length) ? 'block' : 'none';
+            document.querySelectorAll('.section')[2].style.display = (showRegular && cFiltered.length) ? 'block' : 'none'; // completed
+            document.querySelectorAll('.section')[3].style.display = showSecret ? 'block' : 'none';  // secret
+            document.querySelectorAll('.section')[4].style.display = showService ? 'block' : 'none'; // services
+
+            // achCount in header
+            $('#achCount').textContent = completed.length;
+        }
+
+        function renderSecrets() {
+            $('#secretGrid').innerHTML = SECRETS.map(renderSecretCard).join('');
+        }
+
+        function renderBadges() {
+            $('#badgesRow').innerHTML = SERVICE_BADGES.map(b => {
+                const r = RARITY[b.rarity];
+                return `
+                    <div class="badge-card" style="${b.earned ? '' : 'opacity:0.55;'}">
+                        <div class="badge-icon ${r.cls}"><i class="fa-solid ${b.icon}"></i></div>
+                        <div class="badge-name">${b.name}</div>
+                        <div class="badge-service">${b.service}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboard(metric='points') {
+            const list = FRIENDS_LB[metric];
+            $('#lbList').innerHTML = list.map((f, i) => {
+                const rankCls = i===0?'top1':i===1?'top2':i===2?'top3':'';
+                return `
+                    <div class="lb-row ${f.me?'me':''}">
+                        <div class="lb-rank ${rankCls}">${i+1}</div>
+                        <div class="lb-avatar">${f.av}</div>
+                        <div class="lb-info">
+                            <div class="lb-name">${f.name}${f.me ? ' · вы' : ''}</div>
+                            <div class="lb-meta">${typeof f.v==='number'?fmt(f.v):f.v} ${f.sub}</div>
+                        </div>
+                        ${!f.me ? `<button class="lb-action" data-name="${f.name}">Вызов</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // bind challenge buttons
+            document.querySelectorAll('#lbList .lb-action').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showToast(`Вызов отправлен: ${btn.dataset.name}`, 'fa-flag-checkered');
+                });
+            });
+        }
+
+        function renderFeed() {
+            $('#activityFeed').innerHTML = FEED.map((f, i) => `
+                <div class="feed-item">
+                    <div class="feed-avatar">${f.av}</div>
+                    <div class="feed-text">
+                        <b>${f.who}</b> ${f.text}
+                        <div class="feed-time">${f.time}</div>
+                    </div>
+                    <button class="feed-react ${f.liked?'active':''}" data-i="${i}">
+                        <i class="fa-solid fa-fire"></i> ${f.reactions}
+                    </button>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.feed-react').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = +btn.dataset.i;
+                    FEED[i].liked = !FEED[i].liked;
+                    FEED[i].reactions += FEED[i].liked ? 1 : -1;
+                    renderFeed();
+                });
+            });
+        }
+
+        function renderShop() {
+            $('#shopBalance').textContent = fmt(state.points);
+            $('#shopList').innerHTML = SHOP.map(s => {
+                const can = state.points >= s.price;
+                return `
+                    <div class="shop-item">
+                        <div class="shop-icon"><i class="fa-solid ${s.icon}"></i></div>
+                        <div class="shop-info">
+                            <div class="shop-name">${s.name}</div>
+                            <div class="shop-desc">${s.desc}</div>
+                        </div>
+                        <button class="buy-btn" data-id="${s.id}" ${can?'':'disabled'}>
+                            <i class="fa-solid fa-circle"></i> ${s.price}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.buy-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = SHOP.find(s => s.id == btn.dataset.id);
+                    if (state.points < item.price) return;
+                    state.points -= item.price;
+                    $('#pointsValue').textContent = fmt(state.points);
+                    renderShop();
+                    showToast(`Куплено: ${item.name}`, 'fa-bag-shopping');
+                    fireConfetti();
+                });
+            });
+        }
+
+        // ===== ACHIEVEMENT DETAIL =====
+        function openAchModal(a) {
+            const r = RARITY[a.rarity];
+            const isDone = a.prog >= a.target;
+            const pct = Math.min(100, Math.round((a.prog / a.target) * 100));
+            $('#achModalContent').innerHTML = `
+                <div class="modal-handle"></div>
+                <div class="ach-detail-icon ${r.cls}"><i class="fa-solid ${a.icon}"></i></div>
+                <div class="ach-detail-name">${a.name}</div>
+                <div class="rarity-label" style="color:${r.color};">${r.label}</div>
+                <p class="ach-detail-desc">${a.desc}</p>
+                <div class="progress"><span style="width:${pct}%;background:${r.color}"></span></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px;">
+                    <span>${isDone ? 'Выполнено' : 'Прогресс'}</span>
+                    <span>${fmt(a.prog)} / ${fmt(a.target)}</span>
+                </div>
+                <div class="ach-detail-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Награда</div>
+                        <div class="stat-val">+${a.pts} <span style="font-size:13px;color:var(--muted);font-weight:500;">баллов</span></div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Бонус</div>
+                        <div class="stat-val" style="font-size:14px;">${a.extra || '—'}</div>
+                    </div>
+                </div>
+                <button class="share-btn"><i class="fa-solid fa-share-nodes"></i> Поделиться</button>
+            `;
+            $('#achModal').classList.add('show');
+            $('#achModalContent').querySelector('.share-btn').addEventListener('click', () => {
+                $('#achModal').classList.remove('show');
+                showToast('Скопирована ссылка для друзей', 'fa-share-nodes');
+            });
+        }
+
+        // ===== TOAST / CONFETTI =====
+        let toastTimer;
+        function showToast(text, icon='fa-check') {
+            $('#toastText').textContent = text;
+            $('#toast').querySelector('i').className = `fa-solid ${icon}`;
+            $('#toast').classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2400);
+        }
+
+        function fireConfetti() {
+            const colors = ['#ff5b1f','#2f9e44','#2563eb','#7c3aed','#c89b1a'];
+            const cont = document.createElement('div');
+            cont.className = 'confetti';
+            for (let i = 0; i < 50; i++) {
+                const s = document.createElement('span');
+                s.style.left = Math.random()*100 + '%';
+                s.style.background = colors[Math.floor(Math.random()*colors.length)];
+                s.style.animationDelay = (Math.random()*0.3) + 's';
+                s.style.animationDuration = (1.2 + Math.random()*0.8) + 's';
+                s.style.transform = `rotate(${Math.random()*360}deg)`;
+                cont.appendChild(s);
+            }
+            document.body.appendChild(cont);
+            setTimeout(() => cont.remove(), 2400);
+        }
+
+        // ===== EVENTS =====
+        // category tabs
+        document.querySelectorAll('#catTabs .tab').forEach(t => {
+            t.addEventListener('click', () => {
+                document.querySelectorAll('#catTabs .tab').forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                renderAll(t.dataset.cat);
+            });
+        });
+
+        // lb tabs
+        document.querySelectorAll('#lbTabs .lb-tab').forEach(t => {
+            t.addEventListener('click', () => {
+                document.querySelectorAll('#lbTabs .lb-tab').forEach(x => x.classList.remove('active'));
+                t.classList.add('active');
+                renderLeaderboard(t.dataset.lb);
+            });
+        });
+
+        // ach card click (delegated)
+        document.addEventListener('click', e => {
+            const card = e.target.closest('.ach-card');
+            if (card && card.dataset.id) {
+                const a = ACHIEVEMENTS.find(x => x.id == card.dataset.id);
+                if (a) openAchModal(a);
+            }
+        });
+
+        // shop
+        $('#openShop').addEventListener('click', () => {
+            renderShop();
+            $('#shopModal').classList.add('show');
+        });
+
+        // close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(ov => {
+            ov.addEventListener('click', e => {
+                if (e.target === ov) ov.classList.remove('show');
+            });
+        });
+
+        // skip challenge
+        $('#skipChallenge').addEventListener('click', () => {
+            showToast('Челлендж пропущен. Новый — 1-го числа.', 'fa-forward');
+        });
+
+        // invite
+        $('#openInvite').addEventListener('click', () => showToast('Ссылка-приглашение скопирована', 'fa-user-plus'));
+
+        // settings (privacy stub)
+        $('#settingsBtn').addEventListener('click', () => showToast('Настройки приватности', 'fa-sliders'));
+
+        // bottom nav
+        document.querySelectorAll('.nav-item').forEach(n => {
+            n.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+                n.classList.add('active');
+            });
+        });
+
+        // ===== INIT =====
+        renderAll();
+        renderSecrets();
+        renderBadges();
+        renderLeaderboard();
+        renderFeed();
+
+        // Welcome confetti for showcase
+        setTimeout(fireConfetti, 400);
+        setTimeout(() => showToast('Новое достижение: «Чистка шкафа» +50', 'fa-trophy'), 700);
+    </script>
+</body>
+</html>
